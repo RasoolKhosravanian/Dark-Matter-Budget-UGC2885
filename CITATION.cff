@@ -1,0 +1,8 @@
+cff-version: 1.2.0
+message: "Please ask the author for permission before reuse, and cite the data sources listed in data/README.md."
+title: "Dark Matter Budget: how much mass does a galaxy's speed need? A System Dynamics model of UGC 2885"
+authors:
+  - family-names: Khosravanian
+    given-names: Rasool
+date-released: 2026-12-04
+license: "LicenseRef-All-Rights-Reserved"

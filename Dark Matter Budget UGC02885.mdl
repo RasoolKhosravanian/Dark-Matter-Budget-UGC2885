@@ -1,0 +1,158 @@
+{UTF-8}
+Bulge mass inside= INTEG(Bulge ring rate, 0)
+	~	Msun
+	~	Bulge mass inside this radius. Stock: it adds up the rings.
+	|
+Bulge ring rate= Bulge mass to light*(Bulge v2 table(Time+TIME STEP)*(Time+TIME STEP)-Bulge v2 table(Time)*Time)/G const/TIME STEP
+	~	Msun/kpc
+	~	Mass in the thin ring between Time and Time+TIME STEP, per kpc. Mass inside a component is v^2 r / G.
+	|
+Disk mass inside= INTEG(Disk ring rate, 0)
+	~	Msun
+	~	Disk mass inside this radius. Stock: it adds up the rings.
+	|
+Disk ring rate= Disk mass to light*(Disk v2 table(Time+TIME STEP)*(Time+TIME STEP)-Disk v2 table(Time)*Time)/G const/TIME STEP
+	~	Msun/kpc
+	~	Mass in the thin ring between Time and Time+TIME STEP, per kpc. Mass inside a component is v^2 r / G.
+	|
+Gas mass inside= INTEG(Gas ring rate, 0)
+	~	Msun
+	~	Gas mass inside this radius. Stock: it adds up the rings.
+	|
+Gas ring rate= (Gas v2 table(Time+TIME STEP)*(Time+TIME STEP)-Gas v2 table(Time)*Time)/G const/TIME STEP
+	~	Msun/kpc
+	~	Mass in the thin ring between Time and Time+TIME STEP, per kpc. Mass inside a component is v^2 r / G.
+	|
+Bulge v2 table(
+	[(0,-1)-(75,70672)],(0.0000,0.0000),(1.7000,70670.9056),(3.4100,55894.4164),(6.8200,30779.1936),(13.6700,15351.2100),(19.4900,10768.2129),(23.3600,8983.2484),(27.2400,7703.5729),(31.2200,6722.3601),(35.1000,5978.3824),(38.9700,5384.6244),(42.8500,4897.2004),(46.7300,4491.6804),(50.7100,4138.3489),(54.5800,3845.2401),(58.4600,3590.4064),(62.3400,3366.3204),(66.2100,3169.6900),(70.1900,2989.9024),(74.0700,2833.4329))
+	~	km*km/(s*s)
+	~	SPARC bulge speed squared for a stellar mass-to-light ratio of 1.
+	|
+Disk v2 table(
+	[(0,-1)-(75,59978)],(0.0000,0.0000),(1.7000,8521.1361),(3.4100,23335.6176),(6.8200,48810.0649),(13.6700,59976.0100),(19.4900,57849.8704),(23.3600,57049.3225),(27.2400,54275.0209),(31.2200,50046.1641),(35.1000,46113.2676),(38.9700,42832.4416),(42.8500,39477.7161),(46.7300,35747.4649),(50.7100,33948.0625),(54.5800,32547.7681),(58.4600,30565.5289),(62.3400,28247.5249),(66.2100,26497.3284),(70.1900,25017.7489),(74.0700,23399.8209))
+	~	km*km/(s*s)
+	~	SPARC stellar disk speed squared for a stellar mass-to-light ratio of 1.
+	|
+Gas v2 table(
+	[(0,-1)-(75,7442)],(0.0000,0.0000),(1.7000,0.0000),(3.4100,0.0000),(6.8200,0.0000),(13.6700,0.0000),(19.4900,0.0000),(23.3600,828.8641),(27.2400,1616.0400),(31.2200,2029.5025),(35.1000,2530.0900),(38.9700,3564.0900),(42.8500,4511.8089),(46.7300,4231.5025),(50.7100,5070.8641),(54.5800,6271.0561),(58.4600,6943.8889),(62.3400,6943.8889),(66.2100,6860.8089),(70.1900,7371.9396),(74.0700,7440.7876))
+	~	km*km/(s*s)
+	~	SPARC gas speed squared (helium included). It keeps its sign.
+	|
+Observed speed table(
+	[(0,-1)-(75,306)],(0.0000,0.0000),(1.7000,305.0000),(3.4100,257.0000),(6.8200,256.0000),(13.6700,271.0000),(19.4900,282.0000),(23.3600,287.0000),(27.2400,283.0000),(31.2200,280.0000),(35.1000,280.0000),(38.9700,281.0000),(42.8500,282.0000),(46.7300,287.0000),(50.7100,292.0000),(54.5800,298.0000),(58.4600,298.0000),(62.3400,298.0000),(66.2100,298.0000),(70.1900,298.0000),(74.0700,298.0000))
+	~	km/s
+	~	Measured circular speed of UGC 2885 (SPARC).
+	|
+Radius= MAX(Time, 0.0625)
+	~	kpc
+	~	Radius, kept away from zero so we never divide by zero.
+	|
+Needed mass= Observed speed table(Time)^2*Radius/G const
+	~	Msun
+	~	Mass that must lie inside this radius to give the measured speed (round galaxy).
+	|
+Visible mass= Bulge mass inside+Disk mass inside+Gas mass inside
+	~	Msun
+	~	All the visible mass inside this radius.
+	|
+Unseen mass= Needed mass-Visible mass
+	~	Msun
+	~	Needed but not seen. This is the mass the standard model calls dark matter.
+	|
+Unseen share= ZIDZ(Unseen mass, Needed mass)
+	~	Dmnl
+	~	Share of the needed mass that we do not see. ZIDZ gives 0 at the centre.
+	|
+Speed from visible mass= SQRT(MAX(Visible mass,0)*G const/Radius)
+	~	km/s
+	~	Speed the visible mass alone would give.
+	|
+Injected fraction= 1
+	~	Dmnl
+	~	How much of the unseen mass is put in. 0 = none (visible matter only), 1 = all of it. The animation moves this from 0 to 1.
+	|
+Injected unseen mass= Injected fraction*Unseen mass
+	~	Msun
+	~	Unseen mass that has been put into the galaxy so far.
+	|
+Speed from visible plus injected= SQRT(MAX(Visible mass+Injected unseen mass,0)*G const/Radius)
+	~	km/s
+	~	Speed calculated from the mass in the picture. With Injected fraction = 1 it equals the measured speed.
+	|
+Match gap= Observed speed table(Time)-Speed from visible plus injected
+	~	km/s
+	~	Measured speed minus calculated speed. Zero means a match.
+	|
+Bulge mass to light= 0.7
+	~	Msun/Lsun
+	~	Stellar mass-to-light ratio of the bulge.
+	|
+Disk mass to light= 0.5
+	~	Msun/Lsun
+	~	Stellar mass-to-light ratio of the disk. This is an assumption, not a measurement.
+	|
+G const= 4.30091e-06
+	~	kpc*km*km/(s*s)/Msun
+	~	Gravitational constant in these units.
+	|
+********************************************************
+	.Control
+********************************************************~
+		Simulation Control Parameters
+	|
+
+FINAL TIME  = 74.0625
+	~	kpc
+	~	TIME MEANS RADIUS: the run walks outward from the centre to the last measured radius.
+	|
+
+INITIAL TIME  = 0
+	~	kpc
+	~	Start at the centre.
+	|
+
+SAVEPER  = 
+        0.25
+	~	kpc [0,?]
+	~	Output step in kpc.
+	|
+
+TIME STEP  = 0.0625
+	~	kpc [0,?]
+	~	Step in kpc (1/16).
+	|
+
+\\\---/// Sketch information - do not modify anything except names
+V300  Do not put anything below this section - it will be ignored
+*View 1
+$192-192-192,0,Times New Roman|12||0-0-0|0-0-0|0-0-255|-1--1--1|-1--1--1|96,96,100,0
+10,1,Bulge mass inside,140,120,60,26,3,3,0,0,0,0,0,0
+10,2,Disk mass inside,370,120,60,26,3,3,0,0,0,0,0,0
+10,3,Gas mass inside,600,120,60,26,3,3,0,0,0,0,0,0
+10,4,Needed mass,140,300,50,20,8,3,0,0,0,0,0,0
+10,5,Visible mass,370,300,50,20,8,3,0,0,0,0,0,0
+10,6,Unseen mass,600,300,50,20,8,3,0,0,0,0,0,0
+10,7,Unseen share,830,300,50,20,8,3,0,0,0,0,0,0
+10,8,Speed from visible mass,140,410,50,20,8,3,0,0,0,0,0,0
+10,9,Injected unseen mass,370,410,50,20,8,3,0,0,0,0,0,0
+10,10,Speed from visible plus injected,600,410,50,20,8,3,0,0,0,0,0,0
+10,11,Match gap,830,410,50,20,8,3,0,0,0,0,0,0
+///---\\\
+:L<%^E!@
+9:Current
+15:0,0,0,0,0,0
+19:100,0
+27:2,
+34:0,
+4:Time
+35:Date
+36:YYYY-MM-DD
+37:2000
+38:1
+39:1
+40:2
+41:0
+42:1
+24:0
+25:74.06
+26:74.06
