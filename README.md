@@ -83,7 +83,6 @@ Open `vensim/Dark Matter Budget UGC02885.mdl` in Vensim and run it. Look at Need
 * **Round-galaxy estimate.** It is exact only for a sphere. For a disk it can be off by tens of percent.
 * **I read the Rubin table by eye** from a page image. Please check it.
 * **One galaxy, no history.** The model doesn't know how the galaxy formed.
-* **I haven't opened the Vensim file in Vensim.** I checked its equations with a separate small evaluator and they agree with my own calculation. If Vensim shows an error, please open an issue and tell me what it says.
 * **The animation scripts are not in this repository.** Ask me if you'd like to see them.
 
 ## Files
